@@ -64,18 +64,18 @@ omz-customupdate() {
 
     if git show-ref --verify --quiet refs/remotes/origin/master; then
       echo "[omz-customupdate] Fast-forwarding master to origin/master..."
-      git checkout master || return 1
-      git merge --ff-only origin/master || return 1
+      git checkout --quiet master || return 1
+      git merge --ff-only --quiet origin/master || return 1
     else
       echo "[omz-customupdate] origin/master not found; skipping master update."
     fi
 
     echo "[omz-customupdate] Resetting custom to origin/custom..."
-    git checkout custom || {
-      git checkout -B custom origin/custom || return 1
-      git checkout custom || return 1
+    git checkout --quiet custom || {
+      git checkout --quiet -B custom origin/custom || return 1
+      git checkout --quiet custom || return 1
     }
-    git reset --hard origin/custom || return 1
+    git reset --quiet --hard origin/custom || return 1
 
     if [[ "$original_branch" != "custom" ]]; then
       git checkout "$original_branch" || return 1
@@ -95,15 +95,15 @@ omz-customupdate() {
     git fetch origin --prune || return 1
 
     echo "[omz-customupdate] Fast-forwarding master to origin/master..."
-    git checkout master || return 1
-    git merge --ff-only origin/master || return 1
+    git checkout --quiet master || return 1
+    git merge --ff-only --quiet origin/master || return 1
 
     echo "[omz-customupdate] Resetting custom to origin/custom..."
-    git checkout custom || {
-      git checkout -B custom origin/custom || return 1
-      git checkout custom || return 1
+    git checkout --quiet custom || {
+      git checkout --quiet -B custom origin/custom || return 1
+      git checkout --quiet custom || return 1
     }
-    git reset --hard origin/custom || return 1
+    git reset --quiet --hard origin/custom || return 1
 
     if [[ "$original_branch" != "custom" ]]; then
       git checkout "$original_branch" || return 1
