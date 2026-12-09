@@ -12,10 +12,10 @@ omz-customupdate() {
   local original_branch
 
   case "${1:-}" in
-    --fork-only|-f)
+    --fork-only|-fork-only|-f)
       mode="fork-only"
       ;;
-    --client|-c)
+    --client|-client|-c)
       mode="client"
       ;;
     --help|-h)
