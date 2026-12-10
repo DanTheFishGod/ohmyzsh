@@ -7,10 +7,14 @@
 #   omz-customupdate --client    # read-only client: sync local custom to origin/custom without pushing
 #   omz-customupdate --help      # show usage
 
+# Remember the repository location while this file is sourced. This remains available
+# even if ZSH is unset or overridden later in the shell.
+typeset -g _omz_customupdate_dir="${${(%):-%x}:A:h:h}"
+
 omz-customupdate() {
   local mode="sync"
   local original_branch
-  local omz_dir="${ZSH:-}"
+  local omz_dir="${_omz_customupdate_dir:-${ZSH:-}}"
 
   case "${1:-}" in
     --fork-only|-fork-only|-f)
