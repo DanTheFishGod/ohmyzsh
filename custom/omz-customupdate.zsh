@@ -10,6 +10,7 @@
 omz-customupdate() {
   local mode="sync"
   local original_branch
+  local omz_dir="${ZSH:-}"
 
   case "${1:-}" in
     --fork-only|-fork-only|-f)
@@ -36,12 +37,23 @@ omz-customupdate() {
       ;;
   esac
 
-  if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
-    echo "omz-customupdate: not inside a git repository" >&2
+  if [[ -z "$omz_dir" || ! -d "$omz_dir" ]]; then
+    echo "omz-customupdate: ZSH is not set to a valid Oh My Zsh directory" >&2
     return 1
   fi
 
-  if ! git diff --quiet --ignore-submodules HEAD -- || ! git diff --cached --quiet --ignore-submodules HEAD -- || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
+  (
+    builtin cd -q "$omz_dir" || {
+      echo "omz-customupdate: cannot enter Oh My Zsh directory: $omz_dir" >&2
+      return 1
+    }
+
+    if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+      echo "omz-customupdate: $omz_dir is not a git repository" >&2
+      return 1
+    fi
+
+    if ! git diff --quiet --ignore-submodules HEAD -- || ! git diff --cached --quiet --ignore-submodules HEAD -- || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
     echo "omz-customupdate: working tree must be clean before syncing branches" >&2
     echo "Commit or stash your changes first." >&2
     return 1
@@ -137,9 +149,10 @@ omz-customupdate() {
   git rebase master || return 1
   git push origin custom --force-with-lease || return 1
 
-  if [[ "$original_branch" != "custom" ]]; then
-    git checkout "$original_branch" || return 1
-  fi
+    if [[ "$original_branch" != "custom" ]]; then
+      git checkout "$original_branch" || return 1
+    fi
 
-  echo "[omz-customupdate] Done. master tracks upstream, custom holds local customizations, and origin is updated."
+    echo "[omz-customupdate] Done. master tracks upstream, custom holds local customizations, and origin is updated."
+  )
 }
